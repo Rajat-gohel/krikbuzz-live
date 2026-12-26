@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Krikbuzz Live
 
 A full-stack live cricket match centre built with React, Node.js, Express, PostgreSQL, Prisma, native WebSockets and optional Gemini AI.
@@ -80,3 +81,6 @@ See `backend/.env.example`. Gemini is optional; without a key, the app uses dete
 - Replay is sent before the socket is registered for live events. A per-match queue and sequence watermark avoid the replay/live gap in this single-instance implementation.
 - The simulator is a demo generator, not an official cricket data feed.
 - Before public deployment, add HTTPS/WSS, stronger abuse controls, observability, migrations in CI, load tests and secret management.
+=======
+# krikbuzz-live
+>>>>>>> ec280881f05291ee68075b2abac2225f241fbfeb
