@@ -1,0 +1,353 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                   String                @id @default(cuid())
+  name                 String
+  email                String                @unique
+  passwordHash         String
+  role                 String                @default("fan")
+  avatarUrl            String?
+  bio                  String?
+  favoriteTeam         String?
+  favoritePlayer       String?
+  notifPreferences     Json?
+  isActive             Boolean               @default(true)
+  lastLoginAt          DateTime?
+  createdAt            DateTime              @default(now())
+  predictions          Prediction[]
+  matchPredictions     MatchPrediction[]
+  messages             ChatMessage[]
+  chatReactions        ChatReaction[]
+  favorites            UserFavorite[]
+  bookmarks            MatchBookmark[]
+  reminders            MatchReminder[]
+  notifications        Notification[]
+  activities           UserActivity[]
+  quizAttempts         QuizAttempt[]
+  challengeCompletions ChallengeCompletion[]
+  fantasyTeams         FantasyTeam[]
+  auditLogs            AdminAuditLog[]
+}
+
+model Team {
+  id        String   @id
+  name      String   @unique
+  shortName String
+  category  String   @default("international")
+  country   String?
+  color     String   @default("#10b981")
+  logoUrl   String?
+  ranking   Int?
+  coach     String?
+  captain   String?
+  createdAt DateTime @default(now())
+  players   Player[]
+}
+
+model Player {
+  id           String   @id
+  name         String
+  teamId       String
+  teamName     String
+  role         String   @default("Batter")
+  battingStyle String   @default("Right-hand bat")
+  bowlingStyle String?
+  country      String?
+  jerseyNo     Int?
+  basePrice    Float    @default(8.5)
+  avatarUrl    String?
+  isCaptain    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  team         Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@index([teamId])
+  @@index([teamName])
+  @@index([role])
+}
+
+model Match {
+  id               String            @id
+  teamA            String
+  teamB            String
+  teamALogo        String?
+  teamBLogo        String?
+  status           String            @default("live")
+  format           String            @default("T20")
+  category         String            @default("international")
+  seriesName       String?
+  venue            String?
+  maxOvers         Int               @default(20)
+  currentInnings   Int               @default(1)
+  target           Int?
+  tossWinner       String?
+  tossDecision     String?
+  winner           String?
+  resultText       String?
+  source           String            @default("local")
+  externalId       String?
+  scheduledAt      DateTime?
+  completedAt      DateTime?
+  createdAt        DateTime          @default(now())
+  balls            Ball[]
+  messages         ChatMessage[]
+  predictions      Prediction[]
+  matchPredictions MatchPrediction[]
+  bookmarks        MatchBookmark[]
+  reminders        MatchReminder[]
+  fantasyTeams     FantasyTeam[]
+
+  @@index([status])
+  @@index([format])
+  @@index([category])
+}
+
+model Ball {
+  id             String   @id @default(cuid())
+  matchId        String
+  seq            Int
+  innings        Int
+  over           Int
+  ball           Int
+  runs           Int
+  batRuns        Int      @default(0)
+  extras         Int      @default(0)
+  extraType      String?
+  isWicket       Boolean  @default(false)
+  wicketType     String?
+  strikerName    String?
+  nonStrikerName String?
+  bowlerName     String?
+  dismissedName  String?
+  eventTag       String?
+  commentary     String?
+  createdAt      DateTime @default(now())
+  match          Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, seq])
+  @@index([matchId, seq])
+  @@index([matchId, innings, over])
+  @@index([matchId, innings, seq])
+}
+
+model Prediction {
+  id        String   @id @default(cuid())
+  userId    String
+  matchId   String
+  innings   Int
+  over      Int
+  bucket    String
+  points    Int      @default(0)
+  scored    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, matchId, innings, over])
+  @@index([matchId, points])
+}
+
+model MatchPrediction {
+  id        String   @id @default(cuid())
+  userId    String
+  matchId   String
+  type      String
+  selection String
+  points    Int      @default(0)
+  scored    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, matchId, type])
+  @@index([matchId, type])
+  @@index([userId, points])
+}
+
+model ChatMessage {
+  id        String         @id @default(cuid())
+  userId    String
+  matchId   String
+  text      String
+  createdAt DateTime       @default(now())
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match     Match          @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  reactions ChatReaction[]
+
+  @@index([matchId, createdAt])
+}
+
+model ChatReaction {
+  id        String      @id @default(cuid())
+  messageId String
+  userId    String
+  emoji     String
+  createdAt DateTime    @default(now())
+  message   ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId, emoji])
+  @@index([messageId])
+}
+
+model UserFavorite {
+  id         String   @id @default(cuid())
+  userId     String
+  entityType String
+  entityId   String
+  label      String
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, entityType, entityId])
+  @@index([userId, entityType])
+}
+
+model MatchBookmark {
+  id        String   @id @default(cuid())
+  userId    String
+  matchId   String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, matchId])
+  @@index([userId])
+}
+
+model MatchReminder {
+  id        String   @id @default(cuid())
+  userId    String
+  matchId   String
+  remindAt  DateTime
+  sent      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, matchId])
+  @@index([remindAt, sent])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  body      String
+  type      String   @default("info")
+  matchId   String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read, createdAt])
+}
+
+model UserActivity {
+  id        String   @id @default(cuid())
+  userId    String
+  action    String
+  metadata  Json?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model QuizQuestion {
+  id            String        @id @default(cuid())
+  question      String        @unique
+  options       Json
+  correctOption Int
+  category      String        @default("General")
+  difficulty    String        @default("medium")
+  points        Int           @default(10)
+  explanation   String?
+  createdAt     DateTime      @default(now())
+  attempts      QuizAttempt[]
+}
+
+model QuizAttempt {
+  id             String       @id @default(cuid())
+  userId         String
+  questionId     String
+  selectedOption Int
+  isCorrect      Boolean
+  pointsEarned   Int          @default(0)
+  createdAt      DateTime     @default(now())
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question       QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@index([userId, pointsEarned])
+}
+
+model DailyChallenge {
+  id          String                @id @default(cuid())
+  title       String                @unique
+  description String
+  challengeType String              @default("prediction")
+  targetCount Int                   @default(1)
+  points      Int                   @default(25)
+  activeDate  String
+  createdAt   DateTime              @default(now())
+  completions ChallengeCompletion[]
+}
+
+model ChallengeCompletion {
+  id          String         @id @default(cuid())
+  userId      String
+  challengeId String
+  points      Int            @default(0)
+  completedAt DateTime       @default(now())
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenge   DailyChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, challengeId])
+  @@index([userId])
+}
+
+model FantasyTeam {
+  id            String   @id @default(cuid())
+  userId        String
+  matchId       String
+  name          String
+  playerIds     Json
+  captainId     String
+  viceCaptainId String
+  totalPoints   Float    @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match         Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, matchId])
+  @@index([matchId, totalPoints])
+}
+
+model AdminAuditLog {
+  id         String   @id @default(cuid())
+  adminId    String
+  action     String
+  targetType String
+  targetId   String?
+  details    Json?
+  createdAt  DateTime @default(now())
+  admin      User     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([adminId])
+}
+
+model ExternalMatchCache {
+  key       String   @id
+  payload   Json
+  info      Json?
+  fetchedAt DateTime @default(now())
+}
