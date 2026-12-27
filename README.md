@@ -1,4 +1,4 @@
-<img width="1920" height="1200" alt="Screenshot (333)" src="https://github.com/user-attachments/assets/57c9c3ab-bb78-43bd-877e-81884bf9bae2" /><img width="1920" height="1200" alt="Screenshot (338)" src="https://github.com/user-attachments/assets/f9e0632b-d717-4645-9d40-87179ea9f45c" /><img width="1920" height="1200" alt="Screenshot (339)" src="https://github.com/user-attachments/assets/fa004451-b8ba-4797-9bda-c0380594d380" /><img width="1920" height="1200" alt="Screenshot (340)" src="https://github.com/user-attachments/assets/05163a7e-e0e2-4eb7-b565-f6284660d7b1" /><img width="1920" height="1200" alt="Screenshot (341)" src="https://github.com/user-attachments/assets/4205b05d-f782-4b06-a90d-478accb73292" /># Krikbuzz Live
+# Krikbuzz Live
 
 **A real-time cricket match centre built with React, Node.js, Express,
 PostgreSQL, Prisma, native WebSockets, and optional Google Gemini AI.**
