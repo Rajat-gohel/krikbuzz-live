@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 # Krikbuzz Live
 
 A full-stack live cricket match centre built with React, Node.js, Express, PostgreSQL, Prisma, native WebSockets and optional Gemini AI.
@@ -83,4 +83,4 @@ See `backend/.env.example`. Gemini is optional; without a key, the app uses dete
 - Before public deployment, add HTTPS/WSS, stronger abuse controls, observability, migrations in CI, load tests and secret management.
 =======
 # krikbuzz-live
->>>>>>> ec280881f05291ee68075b2abac2225f241fbfeb
+
