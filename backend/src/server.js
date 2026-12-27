@@ -51,6 +51,29 @@ const authLimiter = rateLimit({
   message: { error: 'Too many authentication attempts. Please try again later.' }
 });
 
+<<<<<<< HEAD
+=======
+// Render health check: verify both the API process and PostgreSQL connection.
+app.get('/health', async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.status(200).json({
+      status: 'ok',
+      service: 'Krikbuzz Live API',
+      database: 'connected',
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('Health check failed:', error.message);
+    res.status(503).json({
+      status: 'error',
+      service: 'Krikbuzz Live API',
+      database: 'disconnected'
+    });
+  }
+});
+
+>>>>>>> 4fbc163 (Initial commit - Krikbuzz Live)
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 
 app.post('/api/auth/signup', authLimiter, signup);
@@ -258,19 +281,57 @@ const server = http.createServer(app);
 attachWebSocket(server);
 
 const port = Number(process.env.PORT || 5000);
+<<<<<<< HEAD
 await ensureDemoMatch();
 await runSeed().catch(err => console.error('Seed warning:', err.message));
 
 server.listen(port, () => {
   console.log(`Krikbuzz API listening on http://localhost:${port}`);
+=======
+
+await ensureDemoMatch();
+await runSeed().catch(err => console.error('Seed warning:', err.message));
+
+server.listen(port, '0.0.0.0', () => {
+  console.log(`Krikbuzz API listening on port ${port}`);
+  console.log('WebSocket server attached at /ws');
+>>>>>>> 4fbc163 (Initial commit - Krikbuzz Live)
   startSimulator();
   startReminderDispatcher();
 });
 
+<<<<<<< HEAD
 process.on('SIGINT', async () => {
   await prisma.$disconnect();
   process.exit(0);
 });
+=======
+// Render sends SIGTERM during deploys/restarts. Close HTTP/WebSocket connections
+// cleanly and release Prisma's PostgreSQL connection pool.
+let isShuttingDown = false;
+async function shutdown(signal) {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+  console.log(`${signal} received; shutting down Krikbuzz API...`);
+
+  const forceExit = setTimeout(() => process.exit(1), 10000);
+  forceExit.unref();
+
+  server.close(async () => {
+    try {
+      await prisma.$disconnect();
+      clearTimeout(forceExit);
+      process.exit(0);
+    } catch (error) {
+      console.error('Shutdown error:', error.message);
+      process.exit(1);
+    }
+  });
+}
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
+>>>>>>> 4fbc163 (Initial commit - Krikbuzz Live)
 
 
 

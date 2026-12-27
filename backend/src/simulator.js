@@ -242,6 +242,7 @@ export async function createDelivery(matchId = 'demo', override = {}) {
 
 export function startSimulator() {
   if (timer) return;
+<<<<<<< HEAD
   const interval = Math.max(1500, Number(process.env.SIMULATOR_INTERVAL_MS || 4000));
   timer = setInterval(async () => {
     try {
@@ -250,6 +251,28 @@ export function startSimulator() {
       if (indAus?.status === 'live') {
         await createDelivery('ind-aus-t20');
       }
+=======
+  const interval = Math.max(1500, Number(process.env.SIMULATOR_INTERVAL_MS || 3000));
+  timer = setInterval(async () => {
+    try {
+      // Keep both the seeded featured match and the public demo match moving.
+      const [indAus, demo] = await Promise.all([
+        prisma.match.findUnique({
+          where: { id: 'ind-aus-t20' },
+          select: { status: true }
+        }),
+        prisma.match.findUnique({
+          where: { id: 'demo' },
+          select: { status: true }
+        })
+      ]);
+
+      const liveMatchIds = [];
+      if (indAus?.status === 'live') liveMatchIds.push('ind-aus-t20');
+      if (demo?.status === 'live') liveMatchIds.push('demo');
+
+      await Promise.all(liveMatchIds.map(matchId => createDelivery(matchId)));
+>>>>>>> 4fbc163 (Initial commit - Krikbuzz Live)
     } catch (err) {
       console.error('Simulator error:', err.message);
     }
