@@ -83,4 +83,94 @@ See `backend/.env.example`. Gemini is optional; without a key, the app uses dete
 - Before public deployment, add HTTPS/WSS, stronger abuse controls, observability, migrations in CI, load tests and secret management.
 =======
 # krikbuzz-live
+# Krikbuzz Live
+
+Live cricket scoring platform: React + Express + Socket.IO + PostgreSQL (Prisma).
+
+This is **batch 1**. See `docs/IMPLEMENTATION_STATUS.md` for what works and what is still to build.
+
+## 1. Install the tools (Windows 10/11, once)
+
+1. **Node.js 24 LTS**: download the Windows installer from https://nodejs.org and keep the default options.
+2. **PostgreSQL**: download from https://www.postgresql.org/download/windows/ . Write down the password you give the `postgres` user. Keep port 5432.
+3. **VS Code**: open the `krikbuzz-live` folder with File > Open Folder.
+
+Open a terminal (Terminal > New Terminal, PowerShell) and check:
+
+    node -v
+    npm -v
+
+If PowerShell says "running scripts is disabled", run this once, then open a new terminal:
+
+    Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+
+## 2. Create the database
+
+Change `17` below if you installed a different PostgreSQL version.
+
+    & "C:\Program Files\PostgreSQL\17\bin\psql.exe" -U postgres
+
+At the `postgres=#` prompt, choose your own password (letters and numbers only, to keep the URL simple):
+
+    CREATE USER krikbuzz WITH PASSWORD 'ChooseYourPassword' CREATEDB;
+    CREATE DATABASE krikbuzz OWNER krikbuzz;
+    \q
+
+## 3. Backend setup (terminal 1)
+
+    cd backend
+    npm install
+    Copy-Item .env.example .env
+    node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+    code .env
+
+In `.env`: put your database password in `DATABASE_URL`, paste the long random text into `JWT_ACCESS_SECRET`, and choose a `SEED_PASSWORD`. Save, then:
+
+    npx prisma migrate dev --name init
+    npm run db:seed
+    npm run dev
+
+You should see `Krikbuzz API on http://localhost:4000`. Leave this terminal running.
+
+## 4. Frontend setup (terminal 2)
+
+Click the **+** in the terminal panel:
+
+    cd frontend
+    npm install
+    Copy-Item .env.example .env
+    npm run dev
+
+Open http://localhost:5173
+
+## 5. Try it
+
+Log in with your `SEED_PASSWORD`:
+
+| Email | What it can do |
+|---|---|
+| admin@krikbuzz.local | Start/stop the demo, score any real match |
+| scorer@krikbuzz.local | Score the practice match |
+| fan@krikbuzz.local | Watch |
+
+- **Demo match**: open Home. A ball arrives about every 3 seconds. It restarts 30 seconds after it finishes.
+- **Score yourself**: log in as scorer, open **Score**, start the innings. Open the match in a second window to watch it update.
+
+## 6. Tests (terminal 3, inside `backend`)
+
+    npm test           # scoring rules and match logic, no database needed
+    npm run test:api   # real database and sockets; do steps 2 and 3 first
+
+## 7. Production build
+
+    cd frontend
+    npm run build      # output goes to frontend/dist
+    npm run preview    # check the build locally, with the backend running
+
+    cd ../backend
+    npx prisma migrate deploy
+    npm start
+
+For a real server, serve `frontend/dist` and forward `/api` and `/socket.io` to the backend on the same HTTPS address, and set `NODE_ENV=production` (this turns off the demo and requires HTTPS for login cookies). This deployment has not been tried.
+
 
