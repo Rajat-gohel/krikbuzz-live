@@ -1,5 +1,5 @@
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-const WS = import.meta.env.VITE_WS_URL || 'ws://localhost:5000';
+const API = import.meta.env.VITE_API_URL || 'https://krikbuzz-live-1-e49g.onrender.com';
+const WS = import.meta.env.VITE_WS_URL || 'wss://krikbuzz-live-1-e49g.onrender.com';
 
 export const API_BASE = API;
 export const WS_BASE = WS;
