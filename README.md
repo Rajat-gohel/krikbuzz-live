@@ -1,176 +1,445 @@
-
 # Krikbuzz Live
 
-A full-stack live cricket match centre built with React, Node.js, Express, PostgreSQL, Prisma, native WebSockets and optional Gemini AI.
+**A real-time cricket match centre built with React, Node.js, Express,
+PostgreSQL, Prisma, native WebSockets, and optional Google Gemini AI.**
 
-## Features
-- JWT signup/login with fan/admin roles
-- Persistent match and ball delivery storage with monotonically increasing `seq`
-- Always-running `demo` simulator (one delivery every 3 seconds)
-- Standard WebSocket endpoint: `/ws?matchId=demo&since=0`
-- Reconnect replay: historical balls after `since` are sent before live deliveries
-- Live scoreboard and ball feed
-- Over predictions, locking, scoring and leaderboard
-- Fan chat, 5 messages per 10 seconds rate limit, optional AI moderation
-- Grounded Ask the Match answers based on database aggregates
-- Admin-only manual simulation endpoint
-- Basic responsive React UI
+Krikbuzz Live brings live-style cricket scoring, ball-by-ball updates,
+match predictions, fan interaction, and AI-assisted cricket insights
+into one responsive web application.
+
+------------------------------------------------------------------------
+
+## Project Overview
+
+Krikbuzz Live is a full-stack cricket platform designed to demonstrate
+real-time data delivery and modern web application development. Match
+and delivery data are stored in PostgreSQL through Prisma. The backend
+exposes REST APIs and a native WebSocket endpoint so connected clients
+can receive live match events.
+
+The project includes a simulated demo match for development and
+demonstration. The simulator generates sample deliveries; it is **not an
+official cricket data feed**.
+
+## Key Features
+
+### Match Centre
+
+-   Match listing and match details
+-   Live-style scoreboard and ball-by-ball feed
+-   Persistent match and delivery records in PostgreSQL
+-   Demo simulator that generates a delivery approximately every three
+    seconds
+-   WebSocket reconnect support with replay of deliveries after a
+    supplied sequence number
+
+### Accounts and Administration
+
+-   JWT-based user signup and login
+-   Fan and administrator roles
+-   Protected routes and admin-only manual simulation endpoint
+
+### Fan Engagement
+
+-   Over-run predictions, locking, scoring, and leaderboard
+-   Match chat with request-rate limiting
+-   Optional AI-assisted chat moderation
+
+### Cricket Intelligence
+
+-   Ask the Match answers grounded in stored match statistics
+-   Match summaries, player analysis, team comparisons, and match
+    insights
+-   Optional Gemini-generated commentary with deterministic fallback
+    responses
+
+### Technical Features
+
+-   REST API built with Express
+-   Native WebSockets for real-time updates
+-   PostgreSQL persistence with Prisma ORM
+-   Responsive React user interface
+-   Environment-based configuration for secrets and service URLs
+
+------------------------------------------------------------------------
+
+## Technology Stack
+
+  -----------------------------------------------------------------------
+  Layer                               Technology
+  ----------------------------------- -----------------------------------
+  Frontend                            React, Vite
+
+  Backend                             Node.js, Express
+
+  Database                            PostgreSQL
+
+  ORM                                 Prisma
+
+  Authentication                      JSON Web Tokens (JWT)
+
+  Real-time communication             Native WebSockets (`ws`)
+
+  AI integration                      Google Gemini API (optional)
+
+  Deployment                          Vercel (frontend) and Render
+                                      (backend/database, as configured)
+  -----------------------------------------------------------------------
+
+------------------------------------------------------------------------
+
+## Application Architecture
+
+``` text
+React + Vite frontend
+        |
+        | HTTPS REST API
+        | WSS real-time connection
+        v
+Node.js + Express backend
+        |
+        +---- Prisma ORM ---- PostgreSQL
+        |
+        +---- WebSocket event broadcaster
+        |
+        +---- Demo match simulator
+        |
+        +---- Optional Gemini AI
+```
+
+------------------------------------------------------------------------
 
 ## Requirements
-- Node.js 20+
-- PostgreSQL 14+
-- npm
 
-## Setup
+-   Node.js 20 or later
+-   npm
+-   PostgreSQL 14 or later
+-   Git (recommended)
 
-### 1. Database
-Create a PostgreSQL database, for example `krikbuzz`.
+Use the Node.js version supported by your deployment platform and the
+project's `package.json`.
 
-### 2. Backend
-```bash
+## Local Installation
+
+### 1. Clone the repository
+
+``` bash
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+cd krikbuzz-live
+```
+
+### 2. Configure PostgreSQL
+
+Create a PostgreSQL database named `krikbuzz`, or use an existing
+development database.
+
+Example database URL:
+
+``` env
+DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/krikbuzz?schema=public"
+```
+
+Replace `YOUR_PASSWORD` with your local PostgreSQL password. Do not
+commit credentials.
+
+### 3. Configure and start the backend
+
+``` bash
 cd backend
-cp .env.example .env
-# Set DATABASE_URL and JWT_SECRET in .env
 npm install
+```
+
+Create your environment file from the supplied example:
+
+**Windows PowerShell**
+
+``` powershell
+Copy-Item .env.example .env
+```
+
+**macOS / Linux**
+
+``` bash
+cp .env.example .env
+```
+
+Set the required values in `backend/.env`. At minimum, configure:
+
+``` env
+NODE_ENV=development
+PORT=5000
+DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/krikbuzz?schema=public"
+JWT_SECRET="REPLACE_WITH_A_LONG_RANDOM_SECRET"
+CLIENT_ORIGIN="http://localhost:5173"
+```
+
+Gemini and external cricket API keys are optional unless the
+corresponding integrations are being used:
+
+``` env
+GEMINI_API_KEY=""
+GEMINI_MODEL="gemini-2.0-flash"
+CRICKET_API_KEY=""
+```
+
+Install dependencies, generate the Prisma client, apply migrations, and
+start the backend:
+
+``` bash
 npx prisma generate
-npx prisma migrate dev --name init
+npx prisma migrate dev
 npm run dev
 ```
-The API runs on `http://localhost:5000`. The demo simulator starts automatically.
 
-To make the first user an admin, sign up normally and then update the role in PostgreSQL:
-```sql
-UPDATE "User" SET role = 'admin' WHERE email = 'your-email@example.com';
-```
-Never expose an admin signup option publicly.
+If the project does not define a `dev` script, check
+`backend/package.json` and use its configured development command. For
+production, use the project's production start script and
+`npx prisma migrate deploy`.
 
-### 3. Frontend
-In another terminal:
-```bash
+### 4. Configure and start the frontend
+
+Open a second terminal:
+
+``` bash
 cd frontend
-cp .env.example .env
 npm install
+```
+
+Create the frontend environment file:
+
+**Windows PowerShell**
+
+``` powershell
+Copy-Item .env.example .env
+```
+
+**macOS / Linux**
+
+``` bash
+cp .env.example .env
+```
+
+Configure the backend URLs:
+
+``` env
+VITE_API_URL=http://localhost:5000
+VITE_WS_URL=ws://localhost:5000
+```
+
+Start the frontend:
+
+``` bash
 npm run dev
 ```
-Open the Vite URL (normally `http://localhost:5173`).
 
-## API contract
-- `GET /api/health`
-- `POST /api/auth/signup` `{ email, password, name }`
-- `POST /api/auth/login` `{ email, password }`
-- `GET /api/matches`
-- `GET /api/matches/:id/balls?since=<seq>`
-- `GET /api/matches/:id/leaderboard`
-- `POST /api/matches/:id/predictions` `{ innings, over, bucket }`
-- `POST /api/matches/:id/chat` `{ text }`
-- `POST /api/matches/:id/ask` `{ question }`
-- `POST /api/matches/:id/simulate` (admin only; optional `{ runs, isWicket, ... }`)
-- Native WebSocket: `ws://localhost:5000/ws?matchId=demo&since=0`
+Open the local Vite URL shown in the terminal, normally:
 
-WebSocket messages:
-```json
-{ "type": "ball", "seq": 1, "innings": 1, "over": 0, "ball": 1, "runs": 1, "isWicket": false }
+``` text
+http://localhost:5173
 ```
-Chat events are sent as `{ "type": "chat", "message": { ... } }`.
 
-## Environment
-See `backend/.env.example`. Gemini is optional; without a key, the app uses deterministic fallback commentary and a safe moderation fallback. Ask-the-match answers are computed from stored match data, not free-form model guesses.
+------------------------------------------------------------------------
 
-## Important engineering notes
-- Delivery writes are serialized per match in this single-process starter. For multiple backend instances, use a database transaction/advisory lock or dedicated sequencer and Redis Pub/Sub; see `docs/scaling.md`.
-- Replay is sent before the socket is registered for live events. A per-match queue and sequence watermark avoid the replay/live gap in this single-instance implementation.
-- The simulator is a demo generator, not an official cricket data feed.
-- Before public deployment, add HTTPS/WSS, stronger abuse controls, observability, migrations in CI, load tests and secret management.
-=======
-# krikbuzz-live
-# Krikbuzz Live
+## API Overview
 
-Live cricket scoring platform: React + Express + Socket.IO + PostgreSQL (Prisma).
+  --------------------------------------------------------------------------------------
+  Method                  Endpoint                               Purpose
+  ----------------------- -------------------------------------- -----------------------
+  GET                     `/health`                              Backend health check
 
-This is **batch 1**. See `docs/IMPLEMENTATION_STATUS.md` for what works and what is still to build.
+  GET                     `/api/health`                          API and database health
+                                                                 check, if enabled
 
-## 1. Install the tools (Windows 10/11, once)
+  POST                    `/api/auth/signup`                     Register a user
 
-1. **Node.js 24 LTS**: download the Windows installer from https://nodejs.org and keep the default options.
-2. **PostgreSQL**: download from https://www.postgresql.org/download/windows/ . Write down the password you give the `postgres` user. Keep port 5432.
-3. **VS Code**: open the `krikbuzz-live` folder with File > Open Folder.
+  POST                    `/api/auth/login`                      Authenticate a user
 
-Open a terminal (Terminal > New Terminal, PowerShell) and check:
+  GET                     `/api/matches`                         Retrieve stored matches
 
-    node -v
-    npm -v
+  GET                     `/api/matches/:id/balls?since=<seq>`   Retrieve match
+                                                                 deliveries
 
-If PowerShell says "running scripts is disabled", run this once, then open a new terminal:
+  GET                     `/api/matches/:id/leaderboard`         Retrieve prediction
+                                                                 leaderboard
 
-    Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+  POST                    `/api/matches/:id/predictions`         Submit an over
+                                                                 prediction
 
-## 2. Create the database
+  POST                    `/api/matches/:id/chat`                Send a chat message
 
-Change `17` below if you installed a different PostgreSQL version.
+  POST                    `/api/matches/:id/ask`                 Ask a question about a
+                                                                 match
 
-    & "C:\Program Files\PostgreSQL\17\bin\psql.exe" -U postgres
+  POST                    `/api/matches/:id/simulate`            Admin-only manual
+                                                                 simulation
+  --------------------------------------------------------------------------------------
 
-At the `postgres=#` prompt, choose your own password (letters and numbers only, to keep the URL simple):
+The exact request fields and response shapes are defined by the backend
+route implementations.
 
-    CREATE USER krikbuzz WITH PASSWORD 'ChooseYourPassword' CREATEDB;
-    CREATE DATABASE krikbuzz OWNER krikbuzz;
-    \q
+## WebSocket
 
-## 3. Backend setup (terminal 1)
+Connect to the match event stream using:
 
-    cd backend
-    npm install
-    Copy-Item .env.example .env
-    node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
-    code .env
+``` text
+ws://localhost:5000/ws?matchId=demo&since=0
+```
 
-In `.env`: put your database password in `DATABASE_URL`, paste the long random text into `JWT_ACCESS_SECRET`, and choose a `SEED_PASSWORD`. Save, then:
+For production, use `wss://` with the deployed backend host.
 
-    npx prisma migrate dev --name init
-    npm run db:seed
-    npm run dev
+The `since` parameter allows a client to request historical deliveries
+after a known sequence number before receiving new live events.
 
-You should see `Krikbuzz API on http://localhost:4000`. Leave this terminal running.
+Example ball event:
 
-## 4. Frontend setup (terminal 2)
+``` json
+{
+  "type": "ball",
+  "seq": 1,
+  "innings": 1,
+  "over": 0,
+  "ball": 1,
+  "runs": 1,
+  "isWicket": false
+}
+```
 
-Click the **+** in the terminal panel:
+Example chat event:
 
-    cd frontend
-    npm install
-    Copy-Item .env.example .env
-    npm run dev
+``` json
+{
+  "type": "chat",
+  "message": {
+    "text": "Great shot!"
+  }
+}
+```
 
-Open http://localhost:5173
+------------------------------------------------------------------------
 
-## 5. Try it
+## Demo Data and Simulator
 
-Log in with your `SEED_PASSWORD`:
+The `demo` match is intended for development and demonstrations. The
+simulator generates sample ball events and stores them in PostgreSQL.
+The frontend can receive these updates through the WebSocket connection.
 
-| Email | What it can do |
-|---|---|
-| admin@krikbuzz.local | Start/stop the demo, score any real match |
-| scorer@krikbuzz.local | Score the practice match |
-| fan@krikbuzz.local | Watch |
+**Important:** Simulated deliveries are sample data. They must not be
+presented as official live cricket scores.
 
-- **Demo match**: open Home. A ball arrives about every 3 seconds. It restarts 30 seconds after it finishes.
-- **Score yourself**: log in as scorer, open **Score**, start the innings. Open the match in a second window to watch it update.
+External cricket-provider data, when configured, is retrieved through
+the separate external cricket matches endpoint. Availability and
+freshness depend on the provider, API key, quota, and cache
+configuration.
 
-## 6. Tests (terminal 3, inside `backend`)
+## Testing and Production Build
 
-    npm test           # scoring rules and match logic, no database needed
-    npm run test:api   # real database and sockets; do steps 2 and 3 first
+Run the backend tests from the backend directory if the scripts are
+available:
 
-## 7. Production build
+``` bash
+npm test
+```
 
-    cd frontend
-    npm run build      # output goes to frontend/dist
-    npm run preview    # check the build locally, with the backend running
+Build the frontend:
 
-    cd ../backend
-    npx prisma migrate deploy
-    npm start
+``` bash
+cd frontend
+npm run build
+```
 
-For a real server, serve `frontend/dist` and forward `/api` and `/socket.io` to the backend on the same HTTPS address, and set `NODE_ENV=production` (this turns off the demo and requires HTTPS for login cookies). This deployment has not been tried.
+The production frontend output is normally written to:
 
+``` text
+frontend/dist
+```
 
+Before deployment, verify the environment variables, database
+connection, migrations, API requests, CORS origins, and WebSocket
+connection.
+
+## Deployment Configuration
+
+A typical split deployment uses:
+
+-   **Frontend:** Vercel
+-   **Backend:** Render
+-   **Database:** PostgreSQL hosted by Render or another PostgreSQL
+    provider
+
+Example frontend production environment:
+
+``` env
+VITE_API_URL=https://YOUR-BACKEND.onrender.com
+VITE_WS_URL=wss://YOUR-BACKEND.onrender.com
+```
+
+Example backend production environment:
+
+``` env
+NODE_ENV=production
+CLIENT_ORIGIN=https://YOUR-FRONTEND.vercel.app
+DATABASE_URL=YOUR_PRODUCTION_DATABASE_URL
+JWT_SECRET=YOUR_PRODUCTION_SECRET
+```
+
+Configure these values in the hosting providers' environment settings.
+Redeploy the frontend after changing Vite environment variables because
+they are embedded during the build.
+
+Never commit `.env` files, database URLs, JWT secrets, Gemini keys, or
+external API keys.
+
+------------------------------------------------------------------------
+
+## Engineering Notes and Limitations
+
+-   Delivery writes are serialized per match in the single-process
+    starter implementation.
+-   Multi-instance deployment requires a shared sequencing/locking
+    strategy and a cross-instance event broadcaster such as Redis
+    Pub/Sub.
+-   WebSocket replay and live delivery ordering must be tested under
+    reconnects and concurrent writes.
+-   The demo simulator is for demonstration only and is not a source of
+    official scores.
+-   Gemini is optional. Fallback behavior should remain available when
+    the API key is missing, quota is exhausted, or the service is
+    unavailable.
+-   Before production use, add comprehensive automated tests, stronger
+    abuse prevention, structured logging, monitoring, backups, and a
+    documented migration process.
+
+## Security
+
+-   Use HTTPS and WSS in production.
+-   Use strong, unique secrets and store them only in environment
+    variables.
+-   Do not expose administrator privileges through public signup.
+-   Validate and rate-limit user input on the server.
+-   Restrict CORS to trusted frontend origins.
+-   Protect database credentials and rotate any credentials that may
+    have been exposed.
+
+## Repository Structure
+
+``` text
+krikbuzz-live/
+├── backend/
+│   ├── prisma/
+│   └── src/
+├── frontend/
+│   └── src/
+├── docs/
+└── README.md
+```
+
+The exact folder contents may vary with the current project version.
+
+------------------------------------------------------------------------
+
+## Project Summary
+
+**Krikbuzz Live** demonstrates a full-stack, real-time cricket
+application combining persistent match data, live event streaming, user
+engagement, prediction features, and optional AI-powered cricket
+assistance.
