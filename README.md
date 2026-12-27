@@ -1,4 +1,4 @@
-# Krikbuzz Live
+<img width="1920" height="1200" alt="Screenshot (333)" src="https://github.com/user-attachments/assets/57c9c3ab-bb78-43bd-877e-81884bf9bae2" /><img width="1920" height="1200" alt="Screenshot (338)" src="https://github.com/user-attachments/assets/f9e0632b-d717-4645-9d40-87179ea9f45c" /><img width="1920" height="1200" alt="Screenshot (339)" src="https://github.com/user-attachments/assets/fa004451-b8ba-4797-9bda-c0380594d380" /><img width="1920" height="1200" alt="Screenshot (340)" src="https://github.com/user-attachments/assets/05163a7e-e0e2-4eb7-b565-f6284660d7b1" /><img width="1920" height="1200" alt="Screenshot (341)" src="https://github.com/user-attachments/assets/4205b05d-f782-4b06-a90d-478accb73292" /># Krikbuzz Live
 
 **A real-time cricket match centre built with React, Node.js, Express,
 PostgreSQL, Prisma, native WebSockets, and optional Google Gemini AI.**
@@ -434,6 +434,27 @@ krikbuzz-live/
 ```
 
 The exact folder contents may vary with the current project version.
+
+## Image Gallery
+<img width="1920" height="1200" alt="Screenshot (332)" src="https://github.com/user-attachments/assets/24ebca62-27b2-4c88-8a0b-a867157a10db" />
+<img width="1920" height="1200" alt="Screenshot (333)" src="https://github.com/user-attachments/assets/f916601f-2ec1-435c-91fe-0b2f5cc58427" />
+
+<img width="1920" height="1200" alt="Screenshot (334)" src="https://github.com/user-attachments/assets/b56dda0e-cec1-413b-93cf-f43f376e5423" />
+<img width="1920" height="1200" alt="Screenshot (335)" src="https://github.com/user-attachments/assets/cff05587-9a88-4a80-abe7-d5e7cbf7042c" />
+
+<img width="1920" height="1200" alt="Screenshot (336)" src="https://github.com/user-attachments/assets/d0d4a273-88af-4bcb-b187-78f10c85fba5" />
+<img width="1920" height="1200" alt="Screenshot (337)" src="https://github.com/user-attachments/assets/a41e44f4-6ced-436a-b4a4-3498295553e4" />
+
+<img width="1920" height="1200" alt="Screenshot (338)" src="https://github.com/user-attachments/assets/0e16f5c3-6b90-4dd8-afd7-5c46f7684f03" />
+<img width="1920" height="1200" alt="Screenshot (339)" src="https://github.com/user-attachments/assets/47f72785-e6cf-4059-b56d-326ba0521ec3" />
+<img width="1920" height="1200" alt="Screenshot (340)" src="https://github.com/user-attachments/assets/d56479f2-dea1-4f54-9ba7-a488ae814f57" />
+<img width="1920" height="1200" alt="Screenshot (341)" src="https://github.com/user-attachments/assets/3148094e-c9e3-4602-bd9c-52a365c7b06c" />
+
+<img width="1920" height="1200" alt="Screenshot (343)" src="https://github.com/user-attachments/assets/d282d44c-32ec-4495-98d2-969788deb53c" />
+
+
+
+
 
 ------------------------------------------------------------------------
 
