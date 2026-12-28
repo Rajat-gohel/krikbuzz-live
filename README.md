@@ -436,8 +436,7 @@ krikbuzz-live/
 The exact folder contents may vary with the current project version.
 
 ## Image Gallery
-<img width="1920" height="1200" alt="Screenshot (332)" src="https://github.com/user-attachments/assets/24ebca62-27b2-4c88-8a0b-a867157a10db" />
-<img width="1920" height="1200" alt="Screenshot (333)" src="https://github.com/user-attachments/assets/f916601f-2ec1-435c-91fe-0b2f5cc58427" />
+<img width="1920" height="1200" alt="Screenshot (332)" src="https://github.com/user-attachments/assets/24ebca62-27b2-4c88-8a0b-a867157a10db" /><img width="1920" height="1200" alt="Screenshot (333)" src="https://github.com/user-attachments/assets/f916601f-2ec1-435c-91fe-0b2f5cc58427" />
 
 <img width="1920" height="1200" alt="Screenshot (334)" src="https://github.com/user-attachments/assets/b56dda0e-cec1-413b-93cf-f43f376e5423" />
 <img width="1920" height="1200" alt="Screenshot (335)" src="https://github.com/user-attachments/assets/cff05587-9a88-4a80-abe7-d5e7cbf7042c" />
